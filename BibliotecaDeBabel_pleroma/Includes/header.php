@@ -36,7 +36,7 @@ $is_admin = $usuario_logado && (isset($_SESSION["tipo_usuario"]) && $_SESSION["t
     <?php if ($esta_em_users): ?>
       <a href="users_login.php">Entrar</a>
       <a href="users_cadastro.php">Cadastre-se</a>
-      <a href="<?php echo $prefixo; ?>../index.php">Início</a>
+      <a href="<?php echo $prefixo; ?>./index.php">Início</a>
     <?php else: ?>
       <a href="<?php echo $prefixo; ?>../Acervo/livros_catalogo.php">Livros</a>
       <a href="<?php echo $prefixo; ?>../Acervo/autores_catalogo.php">Autores</a>
