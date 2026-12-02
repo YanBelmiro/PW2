@@ -1,10 +1,17 @@
+
 <?php
+require_once "../../Includes/aviso.php";
+date_default_timezone_set("America/Sao_Paulo");
+
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+require_once "../../Includes/autor_avatar.php";
+require_once "../../Includes/babel_core.php";
+
 if (!isset($_SESSION["id_usuario"])) {
-    header("Location: ../Users/users_login.php");
+    header("Location: ../index.php");
     exit;
 }
 
@@ -25,9 +32,12 @@ if ($conn->connect_error) {
     die("Erro ao conectar ao banco de dados: " . htmlspecialchars($conn->connect_error, ENT_QUOTES, 'UTF-8'));
 }
 
-$conn->set_charset("utf8mb4");
 $mensagem = $_SESSION["mensagem_acervo"] ?? "";
+$mensagem_tipo = ($mensagem !== "") ? "sucesso" : "erro"; // flash = sucesso; validações diretas = erro
 unset($_SESSION["mensagem_acervo"]);
+
+$autor_cadastrado = $_SESSION["autor_cadastrado"] ?? null;
+unset($_SESSION["autor_cadastrado"]);
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $acao = $_POST["acao"] ?? "";
@@ -48,6 +58,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                 if (mysqli_stmt_execute($stmt)) {
                     $_SESSION["mensagem_acervo"] = "Autor cadastrado com sucesso.";
+                    $_SESSION["autor_cadastrado"] = [
+                        "id"   => mysqli_stmt_insert_id($stmt),
+                        "nome" => $nome_autor,
+                    ];
                     mysqli_stmt_close($stmt);
                     header("Location: livros_gerencia.php");
                     exit;
@@ -74,15 +88,25 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         } elseif ($ano_texto !== "" && (!ctype_digit($ano_texto) || $ano_publicacao < 0 || $ano_publicacao > (int)date("Y"))) {
             $mensagem = "Informe um ano de publicação válido.";
         } else {
-            $sql = "INSERT INTO tbl_livro (titulo, ano_publicacao, id_autor, gerado_aleatoriamente)
-                    VALUES (?, ?, ?, 0)";
+            $sql = "INSERT INTO tbl_livro (titulo, ano_publicacao, id_autor)
+                    VALUES (?, ?, ?)";
             $stmt = mysqli_prepare($conn, $sql);
 
             if ($stmt) {
                 mysqli_stmt_bind_param($stmt, "sii", $titulo, $ano_publicacao, $id_autor);
 
                 if (mysqli_stmt_execute($stmt)) {
-                    $_SESSION["mensagem_acervo"] = "Livro cadastrado com sucesso.";
+                    // O n-ésimo livro registrado sobrepõe o livro procedural nº n (ou o próximo número livre).
+                    $novo_id = mysqli_stmt_insert_id($stmt);
+                    $numero_novo = babel_proximo_numero_livre($conn, $novo_id);
+                    $hash_novo = babel_hash_numero($numero_novo);
+                    $stmt_pos = mysqli_prepare($conn, "UPDATE tbl_livro SET babel_numero = ?, babel_hash = ? WHERE id_livro = ?");
+                    if ($stmt_pos) {
+                        mysqli_stmt_bind_param($stmt_pos, "ssi", $numero_novo, $hash_novo, $novo_id);
+                        mysqli_stmt_execute($stmt_pos);
+                        mysqli_stmt_close($stmt_pos);
+                    }
+                    $_SESSION["mensagem_acervo"] = "Livro cadastrado com sucesso no nº " . $numero_novo . " do acervo.";
                     mysqli_stmt_close($stmt);
                     header("Location: livros_gerencia.php");
                     exit;
@@ -112,7 +136,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         } else {
             $sql = "UPDATE tbl_livro
                     SET titulo = ?, ano_publicacao = ?, id_autor = ?
-                    WHERE id_livro = ? AND gerado_aleatoriamente = 0";
+                    WHERE id_livro = ?";
             $stmt = mysqli_prepare($conn, $sql);
 
             if ($stmt) {
@@ -143,7 +167,7 @@ $id_editar = (int)($_GET["editar"] ?? 0);
 if ($id_editar > 0) {
     $sql_editar = "SELECT id_livro, titulo, ano_publicacao, id_autor
                    FROM tbl_livro
-                   WHERE id_livro = ? AND gerado_aleatoriamente = 0";
+                   WHERE id_livro = ?";
     $stmt_editar = mysqli_prepare($conn, $sql_editar);
 
     if ($stmt_editar) {
@@ -155,10 +179,9 @@ if ($id_editar > 0) {
     }
 }
 
-$sql_livros = "SELECT l.id_livro, l.titulo, l.ano_publicacao, a.nome_autor
+$sql_livros = "SELECT l.id_livro, l.titulo, l.ano_publicacao, l.id_autor, a.nome_autor
                FROM tbl_livro l
                INNER JOIN tbl_autor a ON a.id_autor = l.id_autor
-               WHERE l.gerado_aleatoriamente = 0
                ORDER BY l.titulo";
 $livros = mysqli_query($conn, $sql_livros);
 ?>
@@ -182,9 +205,12 @@ $livros = mysqli_query($conn, $sql_livros);
   <main class="content">
 
     <?php if (!empty($mensagem)): ?>
-      <div class="test-block" style="background-color: #e6ffec; border-left: 4px solid #28a745; margin-bottom: 1.5rem; padding: 1rem;">
-        <p style="margin: 0; color: #155724;"><strong>Aviso:</strong> <?php echo htmlspecialchars($mensagem, ENT_QUOTES, 'UTF-8'); ?></p>
-      </div>
+      <?php
+        $avatar_extra = $autor_cadastrado
+            ? autor_avatar_html((int)$autor_cadastrado["id"], $autor_cadastrado["nome"], 120)
+            : "";
+        echo aviso_html($mensagem, $mensagem_tipo, $avatar_extra);
+      ?>
     <?php endif; ?>
 
     <!-- 1. CADASTRAR AUTOR -->
@@ -255,7 +281,7 @@ $livros = mysqli_query($conn, $sql_livros);
         <div id="botoes" class="inline-group" style="margin-top: 1.5rem;">
           <button type="submit"><?php echo $livro_editar ? "Salvar Alterações" : "Cadastrar Livro"; ?></button>
           <?php if ($livro_editar): ?>
-            <a href="livros_gerencia.php" style="padding: 10px 15px; background: #6c757d; color: white; text-decoration: none; border-radius: 4px; display: inline-block;">Cancelar Edição</a>
+            <a href="livros_gerencia.php" class="btn-link">Cancelar Edição</a>
           <?php endif; ?>
         </div>
       </form>
@@ -279,7 +305,10 @@ $livros = mysqli_query($conn, $sql_livros);
             <?php while ($livro = mysqli_fetch_assoc($livros)): ?>
               <tr>
                 <td><?php echo htmlspecialchars($livro['titulo'], ENT_QUOTES, 'UTF-8'); ?></td>
-                <td><?php echo htmlspecialchars($livro['nome_autor'], ENT_QUOTES, 'UTF-8'); ?></td>
+                <td>
+                  <?php echo autor_avatar_html((int)$livro['id_autor'], $livro['nome_autor'], 32); ?>
+                  <?php echo htmlspecialchars($livro['nome_autor'], ENT_QUOTES, 'UTF-8'); ?>
+                </td>
                 <td>
                   <?php
                   echo $livro['ano_publicacao'] !== null
@@ -288,7 +317,7 @@ $livros = mysqli_query($conn, $sql_livros);
                   ?>
                 </td>
                 <td>
-                  <a href="livros_gerencia.php?editar=<?php echo (int)$livro['id_livro']; ?>" style="padding: 4px 8px; background: #007bff; color: white; text-decoration: none; border-radius: 4px; font-size: 0.85rem;">Editar</a>
+                  <a href="livros_gerencia.php?editar=<?php echo (int)$livro['id_livro']; ?>"><button type="button" class="secondary" style="border: 1px solid var(--cosmos-border);">Editar</button></a>
                 </td>
               </tr>
             <?php endwhile; ?>
@@ -305,3 +334,6 @@ $livros = mysqli_query($conn, $sql_livros);
 <?php
 $conn->close();
 ?>
+
+
+
