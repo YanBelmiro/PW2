@@ -26,7 +26,7 @@ if ($conn->connect_error) {
 $conn->set_charset("utf8mb4");
 $is_admin = ($_SESSION["tipo_usuario"] === "admin");
 $mensagem = $_SESSION["mensagem_multas"] ?? "";
-$mensagem_tipo = ($mensagem !== "") ? "sucesso" : "erro"; // flash = sucesso; validações diretas = erro
+$mensagem_tipo = ($mensagem !== "") ? "sucesso" : "erro";
 unset($_SESSION["mensagem_multas"]);
 
 if ($_SERVER["REQUEST_METHOD"] == "POST" && $is_admin) {

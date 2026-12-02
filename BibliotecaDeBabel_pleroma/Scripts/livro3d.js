@@ -1,14 +1,6 @@
 import * as THREE from "three";
 
-/* ==========================================================================
-   LIVRO 3D - Biblioteca de Babel
-   - Capa, contracapa e lombada são desenhadas em <canvas> 2D, de forma
-     determinística (mesmo livro => mesma capa), sem salvar nada no banco.
-   - A paleta é lida das variáveis do default.css (nada de cor "inventada").
-   - Um único contexto WebGL, dentro do <dialog id="livro-3d">.
-   ========================================================================== */
-
-/* ---------- Paleta (vem do default.css) ---------- */
+/* ---------- Paleta do default.css ---------- */
 const css = getComputedStyle(document.documentElement);
 const cor = (nome, reserva) => css.getPropertyValue(nome).trim() || reserva;
 
@@ -53,7 +45,6 @@ function estilo(livro) {
   return { seed, ia, a: PALETA[ia], b: PALETA[ib] };
 }
 
-/* ---------- Helpers de desenho ---------- */
 function hexagono(ctx, cx, cy, r, rot) {
   ctx.beginPath();
   for (let i = 0; i < 6; i++) {
@@ -82,7 +73,6 @@ function quebrar(ctx, texto, larguraMax) {
   return linhas;
 }
 
-// Escolhe o maior tamanho que cabe; se nenhum couber, corta com reticências.
 function encaixar(ctx, texto, larguraMax, peso, tamanhos) {
   for (const tam of tamanhos) {
     ctx.font = `${peso} ${tam}px ${FONTE}`;
@@ -94,8 +84,6 @@ function encaixar(ctx, texto, larguraMax, peso, tamanhos) {
   return `${texto}…`;
 }
 
-/* ---------- As três peças da capa ---------- */
-// Frente: espaço de desenho 600 x 900
 function desenharFrente(ctx, livro) {
   const { seed, a, b } = estilo(livro);
   const rnd = rng(seed);
@@ -103,7 +91,6 @@ function desenharFrente(ctx, livro) {
   ctx.fillStyle = FUNDO;
   ctx.fillRect(0, 0, 600, 900);
 
-  // Hexágonos: alusão às galerias da Biblioteca de Babel
   const cx = 300 + (rnd() - 0.5) * 120;
   const cy = 290 + (rnd() - 0.5) * 60;
   const rot = rnd() * Math.PI;
@@ -118,7 +105,6 @@ function desenharFrente(ctx, livro) {
   ctx.lineWidth = 2;
   ctx.strokeRect(16, 16, 568, 868);
 
-  // Título
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = BRANCO;
@@ -132,7 +118,6 @@ function desenharFrente(ctx, livro) {
   }
   linhas.slice(0, 5).forEach((linha, i) => ctx.fillText(linha, 48, 580 + i * tamanho * 1.2));
 
-  // Autor e ano
   ctx.fillStyle = a;
   ctx.fillText(encaixar(ctx, livro.autor, 504, "600", [28, 24, 20]), 48, 838);
 
@@ -143,7 +128,6 @@ function desenharFrente(ctx, livro) {
   }
 }
 
-// Verso: espaço de desenho 600 x 900
 function desenharVerso(ctx, livro) {
   const { seed, a, b } = estilo(livro);
 
@@ -182,7 +166,6 @@ function desenharVerso(ctx, livro) {
     ctx.fillText(encaixar(ctx, valor, 504, "600", [34, 30, 26, 22]), 48, y + 42);
   });
 
-  // Código de barras decorativo, também determinístico
   const barras = rng(seed ^ 0x9e3779b9);
   ctx.fillStyle = BRANCO;
   ctx.fillRect(348, 760, 204, 100);
@@ -195,7 +178,6 @@ function desenharVerso(ctx, livro) {
   }
 }
 
-// Lombada: espaço de desenho 132 x 900 (texto na vertical, de cima para baixo)
 function desenharLombada(ctx, livro) {
   const { ia, a } = estilo(livro);
 
@@ -216,7 +198,6 @@ function desenharLombada(ctx, livro) {
   ctx.rotate(Math.PI / 2);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  // laranja e amarelo pedem texto escuro; azul e vermelho, texto claro
   ctx.fillStyle = ia >= 2 ? FUNDO : BRANCO;
   ctx.fillText(encaixar(ctx, livro.titulo, 740, "700", [48, 42, 36, 30, 24]), 0, 0);
   ctx.restore();
@@ -243,11 +224,9 @@ async function prepararFontes() {
       document.fonts.load(`400 20px Montserrat`),
     ]);
   } catch (erro) {
-    // segue com a fonte de reserva
   }
 }
 
-/* ---------- Capas 2D nas fichas (pintadas quando se aproximam da tela) ---------- */
 await prepararFontes();
 
 const fichas = [...document.querySelectorAll("[data-livro]")];
@@ -265,17 +244,11 @@ const observadorCapas = new IntersectionObserver(
 );
 fichas.forEach((f) => observadorCapas.observe(f));
 
-/* ==========================================================================
-   LIVRO 3D COMPARTILHADO
-   Só existe UM contexto WebGL na página (navegadores limitam a ~16).
-   Ele "mora" no palco da ficha que está no meio da tela; as demais
-   mostram a capa 2D.
-   ========================================================================== */
 const LARGURA = 1;
 const ALTURA = 1.5;
 const ESPESSURA = 0.22;
 const COR_PAGINAS = 0xd9d4c3;
-const ESCALA_TEXTURA = 1.5; // 900 x 1350 px na capa
+const ESCALA_TEXTURA = 1.5; 
 const reduzMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let renderer = null;
@@ -287,7 +260,7 @@ let ultimo = 0;
 let arrastando = false;
 let girandoSozinho = true;
 let alvoY = null;
-let ativa = null; // ficha que está com o 3D
+let ativa = null; 
 let semWebgl = false;
 
 function montarCena() {
@@ -304,8 +277,6 @@ function montarCena() {
   luz.position.set(2, 2, 4);
   scene.add(luz);
 
-  // Ordem das faces do BoxGeometry: +x, -x, +y, -y, +z, -z
-  //  +x/+y/-y = páginas | -x = lombada | +z = capa | -z = contracapa
   const paginas = () => new THREE.MeshStandardMaterial({ color: COR_PAGINAS, roughness: 0.9, metalness: 0 });
   const impresso = () => new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0 });
 
@@ -371,7 +342,6 @@ function ligarArrasto(el) {
   el.addEventListener("pointercancel", soltar);
 }
 
-// Ajusta renderer e câmera ao palco da ficha ativa, mantendo o livro inteiro visível.
 function redimensionar() {
   if (!renderer || !ativa) return;
   const palco = ativa.querySelector(".livro-palco");
@@ -379,7 +349,7 @@ function redimensionar() {
   const altura = palco.clientHeight;
   if (!largura || !altura) return;
 
-  renderer.setSize(largura, altura, false); // o CSS cuida do tamanho visual
+  renderer.setSize(largura, altura, false);
   camera.aspect = largura / altura;
 
   const alturaVisivel = Math.max(1.95, 1.35 / camera.aspect);
@@ -455,7 +425,6 @@ function ativar(ficha) {
   rafId = requestAnimationFrame(quadro);
 }
 
-/* ---------- Qual ficha fica com o 3D? A que cruza o meio da tela ---------- */
 const observadorAtiva = new IntersectionObserver(
   (entradas) => {
     for (const entrada of entradas) {
@@ -467,7 +436,6 @@ const observadorAtiva = new IntersectionObserver(
 fichas.forEach((f) => observadorAtiva.observe(f));
 if (fichas.length) ativar(fichas[0]);
 
-/* ---------- Cliques: palco ativa a ficha; Capa/Verso viram o livro ---------- */
 document.addEventListener("click", (e) => {
   const ficha = e.target.closest("[data-livro]");
   if (!ficha || !e.target.closest(".livro-palco")) return;

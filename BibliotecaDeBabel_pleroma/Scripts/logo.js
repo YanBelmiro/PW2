@@ -9,7 +9,6 @@ document.addEventListener('DOMContentLoaded', () => {
   brand.addEventListener('click', (e) => {
     brand.classList.remove('girar');
     
-    // Truque para reiniciar a animação CSS imediatamente
     void brand.offsetWidth; 
     
     brand.classList.add('girar');

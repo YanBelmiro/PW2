@@ -1,8 +1,3 @@
-/* ==========================================================================
-   EX NIHILO - DEFAULT & ELEMENT STYLES
-   Base: Montserrat | Palette: Cosmos Dark & Neon Accents
-   ========================================================================== */
-
 :root {
   --cosmos-black: #000000;
   --cosmos-surface: #0a0a12;
@@ -26,7 +21,7 @@
 }
 
 /* ==========================================================================
-   1. RESET & BASE DEFAULTS
+   RESET & BASE DEFAULTS
    ========================================================================== */
 *,
 *::before,
@@ -139,7 +134,7 @@ section.test-block {
   cursor: pointer;
 }
 
-/* Scrollbar Personalizada */
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -159,7 +154,7 @@ section.test-block {
 }
 
 /* ==========================================================================
-   2. TIPOGRAFIA & TEXTOS
+   TIPOGRAFIA & TEXTOS
    ========================================================================== */
 h1, h2, h3, h4, h5, h6 {
   font-weight: 700;
@@ -273,7 +268,7 @@ pre code {
 }
 
 /* ==========================================================================
-   3. LISTAS
+   LISTAS
    ========================================================================== */
 ul, ol {
   margin-bottom: 1.25rem;
@@ -309,7 +304,7 @@ dd {
 }
 
 /* ==========================================================================
-   4. FORMULÁRIOS & CONTROLES INTERATIVOS
+   FORMULÁRIOS & CONTROLES INTERATIVOS
    ========================================================================== */
 form {
   display: flex;
@@ -387,7 +382,7 @@ textarea {
   resize: vertical;
 }
 
-/* Select customizado */
+/* Select */
 select {
   appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23ff751f' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
@@ -511,7 +506,7 @@ input[type="file"]::file-selector-button:hover {
 }
 
 /* ==========================================================================
-   5. BOTÕES
+   BOTÕES
    ========================================================================== */
 button,
 input[type="submit"],
@@ -574,7 +569,7 @@ button:disabled {
 }
 
 /* ==========================================================================
-   6. TABELAS
+   TABELAS
    ========================================================================== */
 table {
   width: 100%;
@@ -632,7 +627,7 @@ tbody tr:last-child td {
 }
 
 /* ==========================================================================
-   7. ELEMENTOS SEMÂNTICOS, MÍDIA & FEEDBACK
+   ELEMENTOS SEMÂNTICOS, MÍDIA & FEEDBACK
    ========================================================================== */
 img, video, canvas, svg {
   display: block;
@@ -717,7 +712,6 @@ dialog::backdrop {
 
 /* ==========================================================================
    AVISOS, BOTÕES AUXILIARES & UTILITÁRIOS
-   Avisos são gerados por aviso_html() em Includes/aviso.php.
    ========================================================================== */
 .aviso {
   --aviso-cor: var(--cosmos-orange);
@@ -765,7 +759,7 @@ dialog::backdrop {
   .aviso { animation: none; }
 }
 
-/* Link com aparência de botão (ex.: "Cancelar edição", "Limpar") */
+/* Link larpando botão */
 .btn-link {
   display: inline-flex;
   align-items: center;
@@ -790,13 +784,13 @@ dialog::backdrop {
   box-shadow: 0 0 20px rgba(255, 117, 31, 0.4);
 }
 
-/* Botão compacto para ações dentro de tabelas */
+/* Botão para dentro de tabelas */
 .btn-sm {
   padding: 0.4rem 0.8rem;
   font-size: 0.75rem;
 }
 
-/* Nota de rodapé de uma seção */
+/* Nota de rodapé */
 .nota {
   margin-top: 1.5rem;
   font-size: 0.9rem;
@@ -830,7 +824,7 @@ progress::-webkit-progress-value {
   background: linear-gradient(90deg, var(--cosmos-blue), var(--cosmos-orange), var(--cosmos-yellow));
 }
 
-/* Garante que o SVG tenha o mesmo tamanho da antiga imagem no header */
+/* SVG shenanigans */
 .logo-animada {
   width: 42px;
   height: 42px;
@@ -845,8 +839,6 @@ progress::-webkit-progress-value {
   transform-origin: center;
 }
 
-/* Roda sempre que uma nova página é aberta */
-/* Mantém a animação inicial ao carregar a página */
 .logo-animada .hex-1 {
   animation: giroHeaderAnti 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
@@ -857,7 +849,6 @@ progress::-webkit-progress-value {
   animation: giroHeaderAnti 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Roda quando a classe .girar for adicionada pelo clique */
 .brand.girar .logo-animada .hex-1 {
   animation: giroHoverAnti 1.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -889,169 +880,181 @@ progress::-webkit-progress-value {
   to   { transform: rotate(720deg); }
 }
 
-/* ----- Barra de pesquisa fixa (fica logo abaixo do header ao rolar) ----- */
-    .catalogo-busca {
-      position: sticky;
-      top: var(--altura-header, 5rem);
-      z-index: 90;
-      background: rgba(10, 10, 18, 0.92);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--cosmos-border);
-    }
-    .catalogo-busca__interno {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 0.9rem 1.5rem;
-    }
-    .catalogo-busca form {
-      flex-direction: row;
-      align-items: center;
-      gap: 0.75rem;
-    }
-    .catalogo-busca input { flex: 1; min-width: 0; }
-    .catalogo-busca .contagem {
-      margin: 0.5rem 0 0;
-      font-size: 0.8rem;
-      color: var(--cosmos-muted);
-    }
-    /* ----- Ficha do livro: 3D à esquerda, dados à direita ----- */
-    main.content.catalogo {
-      max-width: 1240px;
-      padding: 1rem 1.5rem 5rem;
-      gap: 0;
-    }
-    .livro-ficha {
-      display: grid;
-      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-      gap: 2rem;
-      align-items: stretch;
-      padding: 2.5rem 0;
-      border-bottom: 1px solid var(--cosmos-border);
-      scroll-margin-top: calc(var(--altura-header, 5rem) + 5rem);
-    }
-    .livro-ficha:last-child { border-bottom: 0; }
+/* Barra de pesquisa fixa */
+.catalogo-busca {
+  position: sticky;
+  top: var(--altura-header, 5rem);
+  z-index: 90;
+  background: rgba(10, 10, 18, 0.92);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--cosmos-border);
+}
+ 
+.catalogo-busca__interno {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0.9rem 1.5rem;
+}
+    
+.catalogo-busca form {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+}
 
-    .livro-palco {
-      position: relative;
-      aspect-ratio: 5 / 6;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 50% 38%, rgba(24, 0, 173, 0.32), transparent 68%),
-        var(--cosmos-surface);
-      border: 1px solid var(--cosmos-border);
-      cursor: grab;
-      transition: border-color var(--transition-smooth);
-    }
-    .livro-ficha.ativo .livro-palco { border-color: rgba(255, 117, 31, 0.55); }
+.catalogo-busca input { flex: 1; min-width: 0; }
 
-    .livro-capa-2d {
-      position: absolute;
-      inset: 0;
-      margin: auto;
-      height: 80%;
-      width: auto;
-      aspect-ratio: 2 / 3;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
-    }
-    .livro-ficha.ativo .livro-capa-2d { visibility: hidden; }
+.catalogo-busca .contagem {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: var(--cosmos-muted);
+}
 
-    .livro-3d-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      max-width: none;
-      touch-action: pan-y;
-      cursor: grab;
-    }
-    .livro-3d-canvas:active { cursor: grabbing; }
+/* Ficha do livro & livros sem capa */
+main.content.catalogo {
+  max-width: 1240px;
+  padding: 1rem 1.5rem 5rem;
+  gap: 0;
+}
+  
+.livro-ficha {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 2rem;
+  align-items: stretch;
+  padding: 2.5rem 0;
+  border-bottom: 1px solid var(--cosmos-border);
+  scroll-margin-top: calc(var(--altura-header, 5rem) + 5rem);
+}
+    
+.livro-ficha:last-child { border-bottom: 0; }
 
-    .livro-controles {
-      position: absolute;
-      left: 0; right: 0; bottom: 0.9rem;
-      z-index: 2;
-      display: none;
-      justify-content: center;
-      gap: 0.5rem;
-    }
-    .livro-ficha.ativo .livro-controles { display: flex; }
-    .sem-webgl .livro-controles { display: none !important; }
-    .livro-controles button { padding: 0.45rem 1rem; font-size: 0.7rem; }
+.livro-palco {
+  position: relative;
+  aspect-ratio: 5 / 6;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(24, 0, 173, 0.32), transparent 68%),
+    var(--cosmos-surface);
+  border: 1px solid var(--cosmos-border);
+  cursor: grab;
+  transition: border-color var(--transition-smooth);
+}
+  
+.livro-ficha.ativo .livro-palco { border-color: rgba(255, 117, 31, 0.55); }
 
-    .livro-dados {
-      display: grid;
-      grid-template-columns: clamp(88px, 11vw, 132px) minmax(0, 1fr);
-      grid-template-rows: minmax(0, 1.1fr) minmax(0, 1.5fr) minmax(0, 0.8fr);
-      gap: 1rem;
-      min-height: 0;
-    }
-    .livro-dados > div {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 1.25rem 1.5rem;
-      background: rgba(10, 10, 18, 0.45);
-      border: 1px solid var(--cosmos-border);
-      min-width: 0;
-    }
-    .livro-indice { align-items: center; text-align: center; padding: 1rem 0.5rem !important; }
-    .livro-indice strong {
-      font-size: clamp(1.75rem, 3vw, 2.5rem);
-      font-weight: 800;
-      line-height: 1;
-      color: var(--cosmos-yellow);
-    }
-    .livro-indice small { margin-top: 0.35rem; }
+.livro-capa-2d {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: 80%;
+  width: auto;
+  aspect-ratio: 2 / 3;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+}
+    
+.livro-ficha.ativo .livro-capa-2d { visibility: hidden; }
 
-    .livro-titulo h2 {
-      margin: 0;
-      font-size: clamp(1.4rem, 2.6vw, 2.25rem);
-      overflow-wrap: anywhere;
-    }
+.livro-3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  touch-action: pan-y;
+  cursor: grab;
+}
 
-    .livro-autor-foto { padding: 0 !important; overflow: hidden; }
-    .livro-autor-foto img { width: 100%; height: 100%; object-fit: cover; }
-    .livro-autor-nome p {
-      margin: 0;
-      font-size: clamp(1.1rem, 2vw, 1.6rem);
-      font-weight: 700;
-      color: var(--cosmos-white);
-      overflow-wrap: anywhere;
-    }
+.livro-3d-canvas:active { cursor: grabbing; }
 
-    .livro-meta {
-      grid-column: 1 / -1;
-      flex-direction: row !important;
-      align-items: center;
-      justify-content: space-between !important;
-      flex-wrap: wrap;
-      gap: 1.5rem;
-    }
-    .livro-meta strong { display: block; font-size: 1.25rem; }
-    .livro-meta small { display: block; }
+.livro-controles {
+  position: absolute;
+  left: 0; right: 0; bottom: 0.9rem;
+  z-index: 2;
+  display: none;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.livro-ficha.ativo .livro-controles { display: flex; }
+.sem-webgl .livro-controles { display: none !important; }
+.livro-controles button { padding: 0.45rem 1rem; font-size: 0.7rem; }
 
-    .situacao {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      font-size: 1.1rem;
-      font-weight: 700;
-    }
-    .situacao::before { /* hexágono, como a logo */
-      content: "";
-      width: 0.75rem;
-      height: 0.75rem;
-      background: currentColor;
-      clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%);
-    }
-    .situacao.ok  { color: var(--cosmos-yellow); }
-    .situacao.off { color: var(--cosmos-red); }
+.livro-dados {
+  display: grid;
+  grid-template-columns: clamp(88px, 11vw, 132px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1.1fr) minmax(0, 1.5fr) minmax(0, 0.8fr);
+  gap: 1rem;
+  min-height: 0;
+}
 
-    .catalogo-vazio { padding: 3rem 0; }
+.livro-dados > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.25rem 1.5rem;
+  background: rgba(10, 10, 18, 0.45);
+  border: 1px solid var(--cosmos-border);
+  min-width: 0;
+}
 
-    @media (max-width: 860px) {
-      .livro-ficha { grid-template-columns: 1fr; gap: 1.25rem; }
-      .livro-palco { aspect-ratio: 4 / 5; width: 100%; max-width: 480px; margin-inline: auto; }
-      .livro-dados { grid-template-rows: auto; }
-      .catalogo-busca form { flex-wrap: wrap; }
-    }
+.livro-indice { align-items: center; text-align: center; padding: 1rem 0.5rem !important; }
+.livro-indice strong {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--cosmos-yellow);
+}
+.livro-indice small { margin-top: 0.35rem; }
+
+.livro-titulo h2 {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.6vw, 2.25rem);
+  overflow-wrap: anywhere;
+}
+
+.livro-autor-foto { padding: 0 !important; overflow: hidden; }
+.livro-autor-foto img { width: 100%; height: 100%; object-fit: cover; }
+.livro-autor-nome p {
+  margin: 0;
+  font-size: clamp(1.1rem, 2vw, 1.6rem);
+  font-weight: 700;
+  color: var(--cosmos-white);
+  overflow-wrap: anywhere;
+}
+
+.livro-meta {
+  grid-column: 1 / -1;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: space-between !important;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+.livro-meta strong { display: block; font-size: 1.25rem; }
+.livro-meta small { display: block; }
+
+.situacao {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.situacao::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  background: currentColor;
+  clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%);
+}
+.situacao.ok  { color: var(--cosmos-yellow); }
+.situacao.off { color: var(--cosmos-red); }
+
+.catalogo-vazio { padding: 3rem 0; }
+
+@media (max-width: 860px) {
+  .livro-ficha { grid-template-columns: 1fr; gap: 1.25rem; }
+  .livro-palco { aspect-ratio: 4 / 5; width: 100%; max-width: 480px; margin-inline: auto; }
+  .livro-dados { grid-template-rows: auto; }
+  .catalogo-busca form { flex-wrap: wrap; }
+}

@@ -25,7 +25,7 @@ if (isset($_GET["sair"])) {
 
   <style>
     /* =========================================
-       TELA DE INTRO INICIAL (SPLASH SCREEN)
+       INTRO FODA
        ========================================= */
     #intro-overlay {
       position: fixed;
@@ -99,7 +99,7 @@ if (isset($_GET["sair"])) {
     }
 
     /* =========================================
-       HOME COM LOGO GIGANTE AO FUNDO & DEFAULT CSS
+       LOGO GIGANTE NO FUNDÃO
        ========================================= */
     body {
       background-color: #0d0d12;
@@ -121,7 +121,6 @@ if (isset($_GET["sair"])) {
       opacity: 1;
     }
 
-    /* Logo de fundo gigante e sutil */
     .bg-logo-container {
       position: fixed;
       inset: 0;
@@ -183,8 +182,6 @@ if (isset($_GET["sair"])) {
   </style>
 </head>
 <body>
-
-  <!-- TELA DE INTRO COM A LOGO ANIMADA -->
   <div id="intro-overlay">
     <svg class="intro-logo" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1500 1499.999933">
       <g class="hex-1">
@@ -200,10 +197,8 @@ if (isset($_GET["sair"])) {
     <div class="intro-title">BIBLIOTECA DE BABEL</div>
   </div>
 
-  <!-- TELA INICIAL -->
   <div id="main-app">
     
-    <!-- Logo de Fundo Gigante -->
     <div class="bg-logo-container">
       <svg class="bg-gigantic-logo" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1500 1499.999933">
         <g class="bg-hex-1">

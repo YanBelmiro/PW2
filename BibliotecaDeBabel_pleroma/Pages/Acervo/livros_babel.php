@@ -49,7 +49,7 @@ if (isset($_SESSION["mensagem_babel"])) {
     unset($_SESSION["mensagem_babel"]);
 }
 
-$termoBusca = (string)($_POST["termo"] ?? "");   // sem trim: espaços das pontas fazem parte de uma página
+$termoBusca = (string)($_POST["termo"] ?? "");   // sem trim, pois os espaços das pontas também fazem parte de uma página
 $modoBusca = $_POST["modo"] ?? "aleatorio";
 if (!in_array($modoBusca, ["inicio", "aleatorio", "pagina"], true)) {
     $modoBusca = "aleatorio";
@@ -108,7 +108,7 @@ if ($numero === null) {
     $mensagem = "Número de livro inválido. O acervo vai de 1 até um número de " . strlen(babel_str(babel_total_livros())) . " dígitos.";
 }
 
-/* Endereço físico: hexágono + parede + estante + posição. */
+/* Endereço físico: hexágono + parede + estante + posição */
 if (isset($_GET["hexagono"])) {
     $hexTexto = preg_replace('/[\s._]/', '', (string)$_GET["hexagono"]);
     $parede = (int)($_GET["parede"] ?? 1);
@@ -138,7 +138,7 @@ if ($pagina < 1 || $pagina > $paginasDoLivro) {
     $pagina = 1;
 }
 
-/* Destaque do trecho encontrado (posição e tamanho dentro da página). */
+/* Destaque do trecho encontrado */
 $dest = isset($_GET["dest"]) ? (int)$_GET["dest"] : -1;
 $tam = isset($_GET["tam"]) ? (int)$_GET["tam"] : 0;
 $temDestaque = ($dest >= 0 && $tam >= 1 && $dest + $tam <= BABEL_CARACTERES_PAGINA);
@@ -215,7 +215,7 @@ $digitosTotal = strlen(babel_str(babel_total_livros()));
     <?php echo aviso_html($mensagem, $tipoMensagem); ?>
   </section>
 
-  <!-- 1. LEITURA: a página à esquerda; o livro (autor, endereço, registro) à direita -->
+  <!-- LEITURA -->
   <div class="babel-grid">
 
     <section class="babel-panel">
@@ -310,7 +310,7 @@ $digitosTotal = strlen(babel_str(babel_total_livros()));
 
   </div>
 
-  <!-- 2. LOCALIZAR: pesquisar um texto ou ir direto a um endereço -->
+  <!-- LOCALIZAR -->
   <div class="grid-2">
 
     <section class="babel-panel">
@@ -358,7 +358,7 @@ $digitosTotal = strlen(babel_str(babel_total_livros()));
 
   </div>
 
-  <!-- 3. SOBRE: recolhido por padrão -->
+  <!-- SOBRE-->
   <details>
     <summary>Como funciona</summary>
     <ul>

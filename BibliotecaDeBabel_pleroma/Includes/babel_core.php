@@ -2,24 +2,31 @@
 /*
  * BABEL CORE — a Biblioteca de Babel completa.
  *
- * IDEIA
- *   Toda página possível (3.200 símbolos, alfabeto de 29) existe exatamente uma vez.
- *   Há 29^3200 páginas. O "índice" de uma página é um número inteiro gigante e
- *   a ligação índice <-> texto é uma PERMUTAÇÃO REVERSÍVEL (rede de Feistel sobre
- *   SHA-256). Por ser reversível:
+ * COMO QUE ESSA PARADA FUNCIONA?
+ *   Toda página possível (3.200 símbolos, alfabeto de 29 caracteres) existe exatamente uma vez.
+ *   Há 29^3200 páginas. 
+ * 
+ *   O "índice" de uma página é um número int gigantesco e
+ *   a ligação índice <-> texto é uma PERMUTAÇÃO REVERSÍVEL 
+ *   (rede de Feistel sobre SHA-256). 
+ * 
+ *   Por ser reversível:
  *     - índice  -> texto : embaralhar(índice) escrito em base 29;
  *     - texto   -> índice: ler o texto em base 29 e desembaralhar.
- *   A segunda direção é a pesquisa por trecho: nada é indexado, tudo é conta.
+ *   A segunda direção é a pesquisa por trecho, pois é impossível indexar isso tudo, são mais possibilidades que átomos no universo observável.
+ *   Logo, tudo aqui é conta.
  *
  *   Um livro = 410 páginas de índices consecutivos. Livro n, página p:
  *       índice = (n - 1) * 410 + (p - 1)
- *   Endereço físico: 640 livros por hexágono = 4 paredes x 5 estantes x 32 livros.
+ *   
+ *   Quanto ao endereço físico: 640 livros por hexágono = 4 paredes x 5 estantes x 32 livros.
+ *   Esse endereço é baseado no conto da Biblioteca de babel, que possuía essa mesma organização. 
  *
- *   O CATÁLOGO é só metadado. Todo livro tem título/autor/ano procedurais
- *   (derivados de SHA-256 do número). Um registro em tbl_livro (chave: babel_hash)
- *   SOBREPÕE esses metadados na exibição; o conteúdo nunca muda.
+ *   O CATÁLOGO é só metadado. Todo livro tem título/autor/ano procedurais (derivados de SHA-256 do número).
+ *   Um registro em tbl_livro (chave: babel_hash) SOBREPÕE esses metadados na exibição; o conteúdo nunca muda, obviamente, 
+ *   pois a graça é ter todos os livros já escritos e que poderiam ser escritos.
  *
- * Requer a extensão GMP do PHP (extension=gmp no php.ini).
+ * Requer a extensão GMP do PHP (extension=gmp no php.ini), que normalmente vêm desativada, tanto no XAMPP quanto no LARAGON.
  */
 
 if (!extension_loaded("gmp")) {
@@ -56,7 +63,7 @@ const BABEL_ACENTOS = [
 ];
 
 /* ------------------------------------------------------------------ */
-/* Constantes gigantes                                                 */
+/* Constantes gigantescas                                             */
 /* ------------------------------------------------------------------ */
 
 function babel_n(): GMP {            // 29^1600: tamanho de uma metade de página
@@ -69,7 +76,7 @@ function babel_m(): GMP {            // 29^3200: número de páginas da bibliote
     return $m ??= gmp_mul(babel_n(), babel_n());
 }
 
-function babel_total_livros(): GMP { // ceil(M / 410). O último livro tem só 1 página.
+function babel_total_livros(): GMP { // ceil(M / 410). O último livro tem só 1 página, por math shenanigans, ele é o resto da divisão.
     static $t = null;
     return $t ??= gmp_div_q(gmp_add(babel_m(), BABEL_PAGINAS - 1), BABEL_PAGINAS);
 }
@@ -78,7 +85,7 @@ function babel_total_livros(): GMP { // ceil(M / 410). O último livro tem só 1
 /* Permutação reversível (rede de Feistel de 4 rodadas)                */
 /* ------------------------------------------------------------------ */
 
-/* Função de rodada: SHA-256 em modo contador, 1024 bytes, reduzido mod 29^1600. */
+/* Função de rodada: SHA-256 modo contador, 1024 bytes, reduzido mod 29^1600. */
 function babel_f(int $rodada, GMP $r): GMP {
     $bytes = (gmp_sign($r) === 0) ? "" : gmp_export($r);
     $fluxo = "";
@@ -111,7 +118,7 @@ function babel_desembaralhar(GMP $y): GMP {
 }
 
 /* ------------------------------------------------------------------ */
-/* Índice <-> texto                                                    */
+/* Índice para texto                                                    */
 /* ------------------------------------------------------------------ */
 
 function babel_indice_para_texto(GMP $indice): string {
@@ -119,7 +126,7 @@ function babel_indice_para_texto(GMP $indice): string {
     return strtr($base29, BABEL_DIGITOS_BASE29, BABEL_ALFABETO);
 }
 
-/* $texto: exatamente 3.200 símbolos do alfabeto, sem quebras de linha. */
+/* $texto: os exatos 3.200 símbolos do alfabeto, sem quebras de linha. */
 function babel_texto_para_indice(string $texto): GMP {
     if (strlen($texto) !== BABEL_CARACTERES_PAGINA || strspn($texto, BABEL_ALFABETO) !== BABEL_CARACTERES_PAGINA) {
         throw new InvalidArgumentException("A página deve ter exatamente 3200 símbolos do alfabeto.");
@@ -132,7 +139,7 @@ function babel_formatar_linhas(string $texto): string {
 }
 
 /* ------------------------------------------------------------------ */
-/* Livros, páginas e endereços                                         */
+/* Livros, páginas e endereços                                        */
 /* ------------------------------------------------------------------ */
 
 function babel_str(GMP $n): string {
@@ -156,13 +163,13 @@ function babel_indice_pagina(GMP $numero, int $pagina): GMP {
     return gmp_add(gmp_mul(gmp_sub($numero, 1), BABEL_PAGINAS), $pagina - 1);
 }
 
-/* 410 páginas, exceto no último livro da biblioteca (resto da divisão). */
+/* 410 páginas, exceto no último livro (resto). */
 function babel_paginas_do_livro(GMP $numero): int {
     $restantes = gmp_sub(babel_m(), gmp_mul(gmp_sub($numero, 1), BABEL_PAGINAS));
     return gmp_cmp($restantes, BABEL_PAGINAS) >= 0 ? BABEL_PAGINAS : gmp_intval($restantes);
 }
 
-/* Página formatada em 40 linhas de 80 caracteres. */
+/* Página em 40 linhas de 80 caracteres. */
 function babel_gerar_pagina(GMP $numero, int $pagina): string {
     return babel_formatar_linhas(babel_indice_para_texto(babel_indice_pagina($numero, $pagina)));
 }
@@ -183,12 +190,12 @@ function babel_numero_do_endereco(GMP $hexagono, int $parede, int $estante, int 
     return gmp_add(gmp_mul(gmp_sub($hexagono, 1), BABEL_LIVROS_POR_HEXAGONO), $pos + 1);
 }
 
-/* Livro uniformemente sorteado entre 1 e total (viés ~2^-450, desprezível). */
+/* Livro sorteado entre 1 e total. */
 function babel_numero_aleatorio(): GMP {
     return gmp_add(gmp_mod(gmp_import(random_bytes(2000)), babel_total_livros()), 1);
 }
 
-/* "123456...7890" -> "123456…7890" para exibição curta. */
+/* *número muito grande* -> "123456…7890" para exibição ser clean e curta. */
 function babel_abreviar(string $numero, int $cabeca = 10, int $cauda = 6): string {
     if (strlen($numero) <= $cabeca + $cauda + 3) {
         return $numero;
@@ -197,7 +204,7 @@ function babel_abreviar(string $numero, int $cabeca = 10, int $cauda = 6): strin
 }
 
 /* ------------------------------------------------------------------ */
-/* Pesquisa por trecho: é só fazer a conta                             */
+/* Pesquisa por trecho                                                */
 /* ------------------------------------------------------------------ */
 
 function babel_minusculas(string $s): string {
@@ -212,7 +219,7 @@ function babel_normalizar_busca(string $s): string {
     return trim($s);
 }
 
-/* Texto de enchimento reprodutível, sem viés (descarta bytes >= 232 = 29 x 8). */
+/* Texto de enchimento reprodutvel. */
 function babel_preenchimento(string $semente, int $tamanho): string {
     $texto = "";
     for ($c = 0; strlen($texto) < $tamanho; $c++) {
@@ -245,7 +252,7 @@ function babel_buscar_trecho(string $trecho, string $modo = "aleatorio", string 
     if ($modo === "pagina") {
         $linhas = preg_split('/\r\n|\n|\r/', $trecho);
         if (count($linhas) === BABEL_LINHAS + 1 && end($linhas) === "") {
-            array_pop($linhas);   // quebra de linha final colada junto
+            array_pop($linhas);   
         }
         if (count($linhas) === BABEL_LINHAS) {
             foreach ($linhas as &$linha) {
@@ -293,7 +300,7 @@ function babel_buscar_trecho(string $trecho, string $modo = "aleatorio", string 
 }
 
 /* ------------------------------------------------------------------ */
-/* Metadados procedurais (valem até um registro sobrepô-los)           */
+/* Metadados procedurais (até vir um registro sobrepô-los)          */
 /* ------------------------------------------------------------------ */
 
 function babel_metadados_livro(string $numero, int $totalAutores = 20): array {
@@ -335,7 +342,7 @@ function babel_metadados_livro(string $numero, int $totalAutores = 20): array {
 }
 
 /* ------------------------------------------------------------------ */
-/* Banco: a camada de SOBREPOSIÇÃO (registro > procedural)             */
+/* Banco para SOBREPOSIÇÃO (registro > procedural)                    */
 /* ------------------------------------------------------------------ */
 
 function babel_hash_numero(string $numero): string {
@@ -397,7 +404,7 @@ function babel_registros(mysqli $conn, array $numeros): array {
     return $saida;
 }
 
-/* O que a interface mostra: registro, se houver; senão, procedural. */
+/* O que a interface mostra = registro, se houver; senão, procedural. */
 function babel_montar_exibicao(mysqli $conn, string $numero, ?array $registro): array {
     $autoresBabel = babel_autores_babel($conn);
     $proc = babel_metadados_livro($numero, max(1, count($autoresBabel)));
@@ -444,7 +451,7 @@ function babel_janela(mysqli $conn, GMP $inicio, int $quantidade): array {
     return $itens;
 }
 
-/* Menor número livre >= $minimo (para o registro "n-ésimo livro ocupa a posição n"). */
+/* Menor número livre >= $minimo (para o registro "enésimo livro ocupa a posição enésima"). */
 function babel_proximo_numero_livre(mysqli $conn, int $minimo): string {
     $stmt = $conn->prepare("SELECT 1 FROM tbl_livro WHERE babel_hash = ? LIMIT 1");
     $n = $minimo;

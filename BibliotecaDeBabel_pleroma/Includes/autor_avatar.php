@@ -1,5 +1,5 @@
 <?php
-// Foto de perfil determinística do autor: mesmo nome + id => mesma imagem e mesmo filtro.
+// Foto de perfil determinística do autor: mesmo nome + id = mesma imagem e mesmo filtro.
 // Nada é salvo no banco; sem paciência pra isso, logo, o resultado é recalculado a cada exibição.
 
 const AUTOR_AVATAR_TOTAL = 8; 
@@ -23,7 +23,8 @@ function autor_avatar_dados(int $id_autor, string $nome_autor): array
 {
     $hash = md5($nome_autor . "|" . $id_autor);
 
-    // Trechos diferentes do hash para imagem e filtro (7 hex cabem em int de 32 bits).
+    // Trechos diferentes do hash para imagem e filtro
+    // 7 hex cabem em int de 32 bits
     $indice_imagem = hexdec(substr($hash, 0, 7)) % AUTOR_AVATAR_TOTAL;
     $indice_filtro = hexdec(substr($hash, 7, 7)) % count(AUTOR_AVATAR_FILTROS);
 

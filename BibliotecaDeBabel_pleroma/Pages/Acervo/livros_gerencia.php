@@ -33,7 +33,7 @@ if ($conn->connect_error) {
 }
 
 $mensagem = $_SESSION["mensagem_acervo"] ?? "";
-$mensagem_tipo = ($mensagem !== "") ? "sucesso" : "erro"; // flash = sucesso; validações diretas = erro
+$mensagem_tipo = ($mensagem !== "") ? "sucesso" : "erro"; 
 unset($_SESSION["mensagem_acervo"]);
 
 $autor_cadastrado = $_SESSION["autor_cadastrado"] ?? null;
@@ -96,7 +96,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 mysqli_stmt_bind_param($stmt, "sii", $titulo, $ano_publicacao, $id_autor);
 
                 if (mysqli_stmt_execute($stmt)) {
-                    // O n-ésimo livro registrado sobrepõe o livro procedural nº n (ou o próximo número livre).
                     $novo_id = mysqli_stmt_insert_id($stmt);
                     $numero_novo = babel_proximo_numero_livre($conn, $novo_id);
                     $hash_novo = babel_hash_numero($numero_novo);
@@ -213,7 +212,7 @@ $livros = mysqli_query($conn, $sql_livros);
       ?>
     <?php endif; ?>
 
-    <!-- 1. CADASTRAR AUTOR -->
+    <!-- CADASTRAR AUTOR -->
     <section id="formularios" class="test-block">
       <h2>Cadastrar Autor</h2>
       <form action="" method="POST">
@@ -237,7 +236,7 @@ $livros = mysqli_query($conn, $sql_livros);
       </form>
     </section>
 
-    <!-- 2. CADASTRAR / EDITAR LIVRO -->
+    <!-- CADASTRAR / EDITAR LIVRO -->
     <section class="test-block">
       <h2><?php echo $livro_editar ? "Editar Livro" : "Cadastrar Livro (Acervo Tradicional)"; ?></h2>
       <form action="" method="POST">
@@ -287,7 +286,7 @@ $livros = mysqli_query($conn, $sql_livros);
       </form>
     </section>
 
-    <!-- 3. TABELA DE LIVROS CADASTRADOS -->
+    <!-- TABELA DE LIVROS CADASTRADOS -->
     <section id="tabelas-semanticos" class="test-block">
       <h2>Livros Tradicionais Cadastrados</h2>
 

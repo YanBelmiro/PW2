@@ -27,14 +27,11 @@ if ($conn->connect_error) {
 $conn->set_charset("utf8mb4");
 $is_admin = ($_SESSION["tipo_usuario"] === "admin");
 $mensagem = $_SESSION["mensagem_emprestimos"] ?? "";
-$mensagem_tipo = ($mensagem !== "") ? "sucesso" : "erro"; // flash = sucesso; validações diretas = erro
+$mensagem_tipo = ($mensagem !== "") ? "sucesso" : "erro";
 unset($_SESSION["mensagem_emprestimos"]);
 
-// O documento do projeto não informa o valor diário da multa.
-// Defina aqui o valor aprovado pelo administrador antes de usar o cálculo da RN04.
-$valor_multa_por_dia = 2.00; // Exemplo de taxa fixa diária
+$valor_multa_por_dia = 2.00; 
 
-// Marca como atrasados os empréstimos que passaram do prazo e ainda não foram devolvidos.
 $sql_atrasados = "UPDATE tbl_emprestimo
                   SET status = 'atrasado'
                   WHERE status = 'ativo' AND data_devolucao_prevista < CURDATE()";
@@ -55,8 +52,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $pode_emprestar = true;
             $mensagem_erro = "";
 
-            // Bloqueia a linha do usuário para impedir que dois pedidos simultâneos
-            // ultrapassem o limite de três empréstimos ativos.
             $sql_usuario = "SELECT id_usuario FROM tbl_usuario WHERE id_usuario = ? FOR UPDATE";
             $stmt_usuario = mysqli_prepare($conn, $sql_usuario);
 
@@ -76,7 +71,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $mensagem_erro = "Erro ao verificar o usuário.";
             }
 
-            // Bloqueia a linha do livro e confirma que ele pertence ao acervo tradicional.
             if ($pode_emprestar) {
                 $sql_livro = "SELECT id_livro FROM tbl_livro
                               WHERE id_livro = ?
@@ -100,7 +94,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 }
             }
 
-            // RN01: no máximo três empréstimos que ainda não foram devolvidos.
             if ($pode_emprestar) {
                 $sql_limite = "SELECT COUNT(*) AS total
                                FROM tbl_emprestimo
@@ -124,7 +117,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 }
             }
 
-            // RN02: uma multa pendente bloqueia um novo empréstimo.
             if ($pode_emprestar) {
                 $sql_multas = "SELECT COUNT(*) AS total
                                FROM tbl_multa m
@@ -149,7 +141,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 }
             }
 
-            // Um exemplar não pode ter dois empréstimos ativos ao mesmo tempo.
             if ($pode_emprestar) {
                 $sql_disponibilidade = "SELECT COUNT(*) AS total
                                         FROM tbl_emprestimo
@@ -174,7 +165,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             }
 
             if ($pode_emprestar) {
-                // RN03: prazo de 14 dias corridos a partir da data do empréstimo.
                 $sql_insert = "INSERT INTO tbl_emprestimo
                                (id_usuario, id_livro, data_emprestimo, data_devolucao_prevista, status)
                                VALUES (?, ?, CURDATE(), DATE_ADD(CURDATE(), INTERVAL 14 DAY), 'ativo')";
@@ -284,7 +274,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                 mysqli_stmt_close($stmt_devolver);
 
                                 if ($dias_atraso > 0 && $valor_multa_por_dia > 0) {
-                                    // RN04: cálculo automatizado de multas por dias de atraso.
                                     $valor_multa = round($dias_atraso * $valor_multa_por_dia, 2);
 
                                     $sql_multa = "INSERT INTO tbl_multa (id_emprestimo, valor, status_multa)
@@ -396,7 +385,6 @@ if ($is_admin) {
 
     <?php echo aviso_html($mensagem, $mensagem_tipo); ?>
 
-    <!-- 1. REGISTRAR EMPRÉSTIMO -->
     <section id="formularios" class="test-block">
       <h2>Registrar Empréstimo</h2>
       <p>O prazo padrão de devolução é de 14 dias corridos.</p>
@@ -450,7 +438,7 @@ if ($is_admin) {
       </form>
     </section>
 
-    <!-- 2. TABELA DE EMPRÉSTIMOS -->
+    <!-- TABELA DE EMPRÉSTIMOS -->
     <section id="tabelas-semanticos" class="test-block">
       <h2><?php echo $is_admin ? "Todos os Empréstimos" : "Meus Empréstimos"; ?></h2>
 

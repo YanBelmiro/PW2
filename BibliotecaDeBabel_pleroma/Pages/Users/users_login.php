@@ -129,7 +129,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
   </main>
 
-  <!-- MODAL DE SUPORTE / AJUDA -->
+  <!-- MODAL DE AJUDA -->
   <dialog id="test-dialog">
     <h3>Ajuda - Biblioteca de Babel</h3>
     <p>Se você esqueceu sua senha ou possui problemas de acesso, procure o administrador da biblioteca.</p>

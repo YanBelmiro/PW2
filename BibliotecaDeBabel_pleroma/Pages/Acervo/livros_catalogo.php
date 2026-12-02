@@ -28,7 +28,6 @@ if ($conn->connect_error) {
 
 $conn->set_charset("utf8mb4");
 
-// Atualiza o estado dos empréstimos cujo prazo já passou.
 $sql_atrasados = "UPDATE tbl_emprestimo
                   SET status = 'atrasado'
                   WHERE status = 'ativo' AND data_devolucao_prevista < CURDATE()";
@@ -44,7 +43,6 @@ $inicio_babel = gmp_init(1);
 $fim_babel = gmp_init(1);
 
 if ($modo === "babel") {
-    // Acervo completo: janela de livros consecutivos; registro > procedural.
     $inicio_babel = babel_parse_numero($_GET["a"] ?? "1") ?? gmp_init(1);
     foreach (babel_janela($conn, $inicio_babel, $janela) as $item) {
         $livros[] = [
@@ -102,7 +100,6 @@ $busca_html = htmlspecialchars($busca, ENT_QUOTES, 'UTF-8');
   <link rel="stylesheet" href="../../Styles/default.css" />
 
   <style>
-    /* ----- Barra de pesquisa fixa (fica logo abaixo do header ao rolar) ----- */
     .catalogo-busca {
       position: sticky;
       top: var(--altura-header, 5rem);
@@ -127,7 +124,6 @@ $busca_html = htmlspecialchars($busca, ENT_QUOTES, 'UTF-8');
       font-size: 0.8rem;
       color: var(--cosmos-muted);
     }
-    /* ----- Ficha do livro: 3D à esquerda, dados à direita ----- */
     main.content.catalogo {
       max-width: 1240px;
       padding: 1rem 1.5rem 5rem;
@@ -174,7 +170,7 @@ $busca_html = htmlspecialchars($busca, ENT_QUOTES, 'UTF-8');
       width: 100%;
       height: 100%;
       max-width: none;
-      touch-action: pan-y; /* rolagem vertical continua funcionando no celular */
+      touch-action: pan-y; 
       cursor: grab;
     }
     .livro-3d-canvas:active { cursor: grabbing; }
@@ -270,7 +266,6 @@ $busca_html = htmlspecialchars($busca, ENT_QUOTES, 'UTF-8');
     }
   </style>
 
-  <!-- three.js (mesma versão e origem usadas no projeto Ex Nihilo) -->
   <script type="importmap">
     {
       "imports": {
@@ -285,7 +280,7 @@ $busca_html = htmlspecialchars($busca, ENT_QUOTES, 'UTF-8');
   <!-- HEADER -->
   <?php include "../../Includes/header.php"; ?>
 
-  <!-- PESQUISA (fixa) -->
+  <!-- PESQUISA -->
   <div class="catalogo-busca">
     <div class="catalogo-busca__interno">
       <p class="contagem" style="margin:0 0 .6rem">
@@ -408,8 +403,6 @@ $busca_html = htmlspecialchars($busca, ENT_QUOTES, 'UTF-8');
   </main>
 
   <script>
-    // O header é sticky e pode quebrar em duas linhas: a barra de pesquisa
-    // se encaixa logo abaixo dele, qualquer que seja a altura.
     (function () {
       var header = document.querySelector("header");
       if (!header) return;

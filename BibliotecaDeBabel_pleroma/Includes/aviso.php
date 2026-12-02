@@ -1,5 +1,4 @@
 <?php
-// Aviso padronizado: confirmações, validações e erros exibidos no topo das páginas.
 // $tipo:
 //   "sucesso" => ação concluída        (amarelo)
 //   "erro"    => falha ou bloqueio      (vermelho)
